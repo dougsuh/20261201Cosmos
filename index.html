@@ -1,11 +1,10 @@
 
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mini Piano G3-G5</title>
+<title>Mini Piano</title>
 
 <style>
 * {
@@ -14,19 +13,11 @@
 
 body {
     margin: 0;
+    padding: 10px 0;
     background: #171717;
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
-}
-
-h1 {
-    margin-top: 35px;
-}
-
-#info {
-    color: #aaa;
-    margin: 15px;
 }
 
 #piano {
@@ -36,7 +27,7 @@ h1 {
     width: 95%;
     max-width: 1100px;
     height: 260px;
-    margin: 70px auto 30px;
+    margin: 10px auto 30px;
     user-select: none;
     touch-action: none;
 }
@@ -83,7 +74,7 @@ h1 {
 }
 
 #controls {
-    margin: 35px;
+    margin: 20px;
 }
 
 button {
@@ -104,9 +95,6 @@ input {
 
 <body>
 
-<h1>MINI PIANO</h1>
-<div id="info">G3 - G5 (3 Octaves)</div>
-
 <div id="piano"></div>
 
 <div id="controls">
@@ -121,7 +109,7 @@ input {
 const piano = document.getElementById("piano");
 
 const startMidi = 55; // G3
-const endMidi = 91;   // G5
+const endMidi = 79;   // G5
 
 let audio = null;
 let masterGain = null;
@@ -137,7 +125,6 @@ const keyboardMap = {
     ";":71, "'":72
 };
 
-// MIDI number to note name
 function getNoteName(midi) {
     const names = [
         "C","C#","D","D#","E","F",
@@ -148,12 +135,10 @@ function getNoteName(midi) {
         (Math.floor(midi / 12) - 1);
 }
 
-// MIDI number to frequency
 function getFrequency(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-// Initialize audio
 function initAudio() {
     if (!audio) {
         audio = new (window.AudioContext ||
@@ -171,7 +156,6 @@ function initAudio() {
     }
 }
 
-// Create piano keyboard
 function createPiano() {
 
     const whitePositions = {};
@@ -222,7 +206,6 @@ function createPiano() {
     }
 }
 
-// Play a note
 function playNote(midi) {
 
     if (activeNotes.has(midi)) return;
@@ -230,11 +213,8 @@ function playNote(midi) {
     initAudio();
 
     const now = audio.currentTime;
-
-    // Oscillators
     const oscillators = [];
 
-    // Piano-like sound using several harmonics
     const harmonics = [
         {ratio: 1, volume: 1.0},
         {ratio: 2, volume: 0.35},
@@ -246,12 +226,10 @@ function playNote(midi) {
 
     gain.gain.setValueAtTime(0, now);
 
-    // Smooth attack
     gain.gain.linearRampToValueAtTime(
         0.22, now + 0.025
     );
 
-    // Slowly decay while the key is held
     gain.gain.setTargetAtTime(
         0.12, now + 0.15, 1.2
     );
@@ -261,7 +239,6 @@ function playNote(midi) {
     harmonics.forEach(h => {
 
         const osc = audio.createOscillator();
-
         const harmonicGain = audio.createGain();
 
         osc.type = "sine";
@@ -287,7 +264,6 @@ function playNote(midi) {
     keyElements.get(midi).classList.add("active");
 }
 
-// Release a note
 function releaseNote(midi) {
 
     const sound = activeNotes.get(midi);
@@ -295,23 +271,18 @@ function releaseNote(midi) {
     if (!sound) return;
 
     const now = audio.currentTime;
-
     const gain = sound.gain.gain;
 
-    // Cancel previous automation
     gain.cancelScheduledValues(now);
 
-    // Start release from current volume
     const currentVolume = gain.value;
 
     gain.setValueAtTime(currentVolume, now);
 
-    // Natural sound decay after releasing the key
     gain.setTargetAtTime(
         0.0001, now, 0.5
     );
 
-    // Stop oscillators after release
     sound.oscillators.forEach(osc => {
         osc.stop(now + 3);
     });
@@ -321,7 +292,6 @@ function releaseNote(midi) {
     keyElements.get(midi).classList.remove("active");
 }
 
-// Stop all notes
 function stopAll() {
 
     for (const midi of [...activeNotes.keys()]) {
@@ -413,4 +383,4 @@ createPiano();
 
 </body>
 </html>
-</html>
+
