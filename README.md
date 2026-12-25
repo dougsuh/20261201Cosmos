@@ -1,2 +1,2 @@
 # 20261201Cosmos
-경동고 졸업 51주년
+mini piano G3~G5
